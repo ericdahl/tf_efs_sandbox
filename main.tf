@@ -7,29 +7,12 @@ module "vpc" {
   admin_ip_cidr = var.admin_cidr
 }
 
-data "aws_ami" "amazon_linux_2" {
-  most_recent = true
-
-  owners = [137112412989]
-
-  filter {
-    name   = "owner-alias"
-    values = ["amazon"]
-  }
-
-  filter {
-    name   = "name"
-    values = ["amzn2-ami-hvm*"]
-  }
-
-  filter {
-    name   = "architecture"
-    values = ["x86_64"]
-  }
+data "aws_ssm_parameter" "amazon_linux_2023" {
+  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
 
 resource "aws_instance" "tf_efs_sandbox" {
-  ami                    = data.aws_ami.amazon_linux_2.image_id
+  ami                    = data.aws_ssm_parameter.amazon_linux_2023.value
   instance_type          = "t2.small"
   subnet_id              = module.vpc.subnet_public1
   vpc_security_group_ids = [module.vpc.sg_allow_22, module.vpc.sg_allow_egress]
